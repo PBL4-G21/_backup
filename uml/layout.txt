@@ -1,0 +1,111 @@
+# diagram NAME / node CLASS x y [brief] / link FROM TO anchor anchor [middle x or y] / note x y text | CLASS
+diagram Class_Overview
+node StitcherApp 700 40 brief
+node Settings 40 220 brief
+node Pipeline 560 220 brief
+node Controls 960 220 brief
+node VideoPlayer 1500 220 brief
+node KeystoneEditor 10 400 brief
+node Keystone 220 400 brief
+node Geometry 400 400 brief
+node BlendMask 580 400 brief
+node ImageSource 760 400 brief
+node AlignmentPattern 920 400 brief
+node Output 1180 400 brief
+node VideoSource 1360 400 brief
+node PlaybackClock 1540 400 brief
+node SyncLeader 1720 400 brief
+node SyncFollower 1900 400 brief
+node Screen 2080 220 brief
+node SyncMessage 1810 560 brief
+node Region 350 560 brief
+node Side 580 700 brief
+node ProjectorWindow 1080 560 brief
+note 200 90 StitcherApp creates every object and connects them;\nonly its main links are drawn here.\nKeystoneEditor is used by tools/adjust_keystone.py. | StitcherApp
+link StitcherApp Settings l0.5 t0.5
+link StitcherApp Pipeline b0.2 t0.5 140
+link StitcherApp Controls b0.8 t0.5 140
+link StitcherApp VideoPlayer r0.7 t0.5
+link StitcherApp Screen r0.3 t0.5
+link Pipeline Settings l0.5 r0.5
+link Pipeline Keystone b0.1 t0.5 320
+link Pipeline Geometry b0.3 t0.5 345
+link Pipeline BlendMask b0.5 t0.5
+link Pipeline ImageSource b0.7 t0.5 345
+link Pipeline AlignmentPattern b0.9 t0.2 320
+link Pipeline Side r0.85 r0.5 745
+link Controls Pipeline l0.5 r0.5
+link Controls AlignmentPattern b0.2 t0.5
+link Controls ProjectorWindow b0.9 t0.5
+link Output ProjectorWindow b0.2 t0.5
+link VideoPlayer Controls l0.5 r0.5
+link VideoPlayer Output b0.1 t0.5 320
+link VideoPlayer VideoSource b0.3 t0.5 345
+link VideoPlayer PlaybackClock b0.5 t0.5
+link VideoPlayer SyncLeader b0.7 t0.5 345
+link VideoPlayer SyncFollower b0.9 t0.5 320
+link SyncLeader SyncMessage b0.8 t0.2
+link SyncFollower SyncMessage b0.2 t0.8
+link Settings Side b0.95 b0.5 790
+link Geometry Region b0.3 t0.5
+link Geometry Side b0.9 l0.3
+link BlendMask Side b0.5 t0.5
+
+diagram Class_ImageBlending
+node KeystoneEditor 40 100
+node Settings 40 430
+node Controls 620 40
+node ProjectorWindow 1180 40
+node Pipeline 560 290
+node AlignmentPattern 1190 320
+node ImageSource 1250 500
+node Keystone 200 800
+node Geometry 590 800
+node BlendMask 1110 800
+node Region 900 1060
+node Side 600 1170
+note 1190 640 masks and keystones hold one object\nfor the left side and one for the right side | Pipeline
+note 40 40 Used by tools/adjust_keystone.py | KeystoneEditor
+link Controls Pipeline b0.5 t0.5
+link Controls ProjectorWindow r0.5 l0.5
+link Controls AlignmentPattern b0.9 t0.3 250
+link Pipeline AlignmentPattern r0.2 l0.5
+link Pipeline ImageSource r0.72 l0.5
+link Pipeline Settings l0.65 r0.5
+link Pipeline Keystone b0.1 t0.5 720
+link Pipeline Geometry b0.5 t0.5
+link Pipeline BlendMask b0.85 t0.3 720
+link Pipeline Side b0.02 l0.2
+link Settings Side b0.4 l0.8
+link Geometry Side b0.12 t0.5
+link Geometry Region b0.75 t0.5
+link BlendMask Side b0.3 r0.6
+
+diagram Class_VideoPlayback
+node StitcherApp 870 40
+node Screen 1500 40
+node VideoPlayer 680 290
+node SyncLeader 40 240
+node SyncFollower 40 540
+node VideoSource 540 700
+node PlaybackClock 1050 700
+node Controls 1390 700
+node Output 1680 420
+node ProjectorWindow 1900 690
+node Pipeline 1514 930 brief
+node SyncMessage 60 860
+note 60 180 SyncLeader runs on one Mac and SyncFollower on the other.\nThey talk over the network (UDP, JSON messages). | SyncLeader
+link StitcherApp VideoPlayer b0.5 t0.5
+link StitcherApp Screen r0.5 l0.4
+link SyncLeader SyncMessage l0.9 l0.5 15
+link SyncFollower SyncMessage b0.2 t0.5
+link VideoPlayer SyncLeader l0.3 r0.5
+link VideoPlayer SyncFollower l0.9 r0.3 600
+link VideoPlayer VideoSource b0.1 t0.5
+link VideoPlayer PlaybackClock b0.5 t0.5
+link VideoPlayer Controls b0.93 t0.2
+link VideoPlayer Output r0.6 l0.5
+link Output ProjectorWindow b0.65 t0.5
+link Controls ProjectorWindow r0.5 l0.5
+link Controls Pipeline b0.5 t0.5
+link VideoPlayer ProjectorWindow b0.98 t0.08 640

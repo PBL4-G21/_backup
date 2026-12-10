@@ -1,0 +1,282 @@
+# Detailed class design for M+ code generation. Read by BuildClassDiagrams.java.
+# Every attribute has a starting value and every class an __init__, so M+ has no errors.
+# class NAME [stereotype] / enum NAME ; then "vis name : type = init" or "vis name(p : t, ...) : type"
+# prefix "static " = class member
+enum Side
+lit LEFT = "left"
+lit RIGHT = "right"
+static + parse(text : String) : Side
+
+class Settings
+static + BLEND_CURVES : tuple = ("linear", "smoothstep")
+static + SCALE_MODES : tuple = ("cover", "contain")
++ projector_resolution : int[] = None
++ image_width_cm : float = 0.0
++ projector_spacing_cm : float = 0.0
++ source_path : String = ""
++ projector_gamma : float = 2.2
++ blend_curve : String = "smoothstep"
++ scale_mode : String = "cover"
++ keystone : dict = {}
++ window_positions : dict = {}
++ __init__() : void
+static + load(path : String, check_source : boolean) : Settings
++ validate(check_source : boolean) : void
+static + update_file(path : String, changes : dict) : void
+
+class Region
++ x_start : int = 0
++ width : int = 0
++ __init__(x_start : int, width : int) : void
+
+class Geometry
++ res_x : int = 0
++ res_y : int = 0
++ overlap_px : int = 0
++ __init__(resolution : int[], image_width_cm : float, spacing_cm : float) : void
++ canvas_size() : int[]
++ region(side : Side) : Region
++ fit_to_canvas(image : ndarray, mode : String) : ndarray
++ side_transform(src_size : int[], side : Side, mode : String) : ndarray
++ source_scale(src_size : int[], mode : String) : float
++ crop(canvas : ndarray, side : Side) : ndarray
+
+class BlendMask
+static + CURVES : tuple = ("smoothstep", "linear")
++ weights : ndarray = None
++ columns : slice = None
++ __init__(width : int, overlap_px : int, side : Side, gamma : float, curve : String) : void
+static + light_ramp(t : ndarray, curve : String) : ndarray
++ as_image(height : int) : ndarray
++ apply(frame : ndarray) : ndarray
+
+class Keystone
++ width : int = 0
++ height : int = 0
++ matrix : ndarray = None
++ __init__(resolution : int[], corners : float[][]) : void
++ enabled() : boolean
++ apply(frame : ndarray) : ndarray
+
+class ImageSource
++ path : String = ""
++ __init__(path : String) : void
++ read() : ndarray
+
+class Pipeline
++ frame_size : int[] = None
++ blend_enabled : boolean = True
++ keystone_enabled : boolean = True
++ gamma : float = 2.2
++ curve : String = "smoothstep"
+- plans : dict = {}
+- to_light : ndarray = None
+- to_pixel : ndarray = None
+- tables_gamma : float = 0.0
++ __init__(settings : Settings) : void
++ set_blend(gamma : float, curve : String, enabled : boolean) : void
++ set_keystone(side : Side, corners : float[][]) : void
++ render(source_image : ndarray, side : Side, blend : boolean, keystone : boolean) : ndarray
++ render_file(side : Side) : ndarray
++ pattern_canvas(name : String) : ndarray
++ render_pattern(name : String, side : Side) : ndarray
++ simulate_wall(left : ndarray, right : ndarray) : ndarray
++ render_wall(source_image : ndarray) : ndarray
++ fingerprint(source_desc : tuple) : String
+- __build_masks() : void
+- __plan(src_size : int[], side : Side, blend : boolean, keystone : boolean) : tuple
+- __wall_tables() : tuple
+
+class Controls
++ pattern : String = None
++ __init__(pipeline : Pipeline, windows : ProjectorWindow[]) : void
++ handle(key : int) : String
++ snapshot() : dict
++ apply(live : dict) : boolean
++ status() : String
+
+class ProjectorWindow
+static + QUIT_KEYS : tuple = (27, ord("q"))
++ name : String = ""
++ position : int[] = None
++ fullscreen : boolean = True
+- open : boolean = False
++ __init__(name : String, position : int[], fullscreen : boolean) : void
++ show(frame : ndarray) : void
++ toggle_fullscreen() : void
++ close() : void
+static + poll_key(delay_ms : int) : int
+static + is_quit(key : int) : boolean
+
+class Screen
++ x : int = 0
++ y : int = 0
++ width : int = 0
++ height : int = 0
++ is_main : boolean = False
++ __init__(x : int, y : int, width : int, height : int, is_main : boolean) : void
+static + list_screens() : Screen[]
+static + projector_screens(screens : Screen[]) : Screen[]
+
+class KeystoneEditor
++ width : int = 0
++ height : int = 0
++ corners : ndarray = None
++ selected : int = 0
++ __init__(resolution : int[], corners : float[][]) : void
++ full_frame() : ndarray
++ reset() : void
++ select(index : int) : void
++ nearest(x : float, y : float) : int
++ move(dx : float, dy : float) : void
++ place(x : float, y : float) : void
++ is_identity() : boolean
++ to_list() : float[][]
+
+class VideoSource
+static + VIDEO_EXTENSIONS : tuple = (".mp4", ".m4v", ".mov", ".avi", ".mkv", ".webm")
+static + DEFAULT_FPS : float = 30.0
+static + MAX_GRAB_SKIP : int = 90
++ path : String = ""
++ fps : float = 0.0
++ frame_count : int = 0
++ size : int[] = None
+- cap : VideoCapture = None
+- next : int = 0
+- last_index : int = None
+- last_frame : ndarray = None
++ __init__(path : String) : void
++ duration() : float
++ index_at(position : float) : int
++ frame_at(index : int) : ndarray
++ close() : void
+static + is_video_path(path : String) : boolean
+
+class PlaybackClock
++ clock : function = None
++ origin : float = None
++ __init__(clock : function) : void
++ started() : boolean
++ start_now() : void
++ start_at(epoch : float) : void
++ position() : float
++ set_position(position : float) : void
+static + parse_start_time(text : String) : float
+
+class Output
++ render : function = None
++ pattern_render : function = None
++ __init__(window : ProjectorWindow, render : function, pattern_render : function) : void
+
+class VideoPlayer
+static + START_KEYS : tuple = (ord(" "), 13, 10)
++ max_seconds : float = None
++ key_poll : function = None
++ log : function = None
++ tolerance : float = 0.0
++ stats : dict = {}
+- last_index : int = None
+- frame : ndarray = None
+- deadline : float = None
++ __init__(source : VideoSource, outputs : Output[], clock : PlaybackClock, controls : Controls, leader : SyncLeader, follower : SyncFollower) : void
++ run() : String
+- __wait_for_start() : String
+- __play() : String
+- __follow() : String
+- __keys(delay_ms : int) : String
+- __draw(frame : ndarray) : void
+- __live() : dict
+- __timed_out() : boolean
+
+class SyncLeader
+static + INTERVAL : float = 0.1
++ peer : tuple = None
++ fingerprint : String = ""
++ log : function = None
++ sock : socket = None
++ follower_fp : String = None
+- seq : int = 0
+- last_send : float = 0.0
+- last_state : String = None
+- last_live : dict = None
++ __init__(peer_host : String, port : int, fingerprint : String, log : function) : void
++ send(state : String, position : float, force : boolean, live : dict) : void
++ close(position : float) : void
+- __read_answers() : void
+
+class SyncFollower
++ fingerprint : String = ""
++ log : function = None
++ sock : socket = None
+- lock : Lock = None
+- latest : tuple = None
+- warned_fp : boolean = False
+- applied_live : dict = None
+- running : boolean = False
+- thread : Thread = None
++ __init__(port : int, fingerprint : String, log : function, host : String) : void
++ leader_state() : tuple
++ new_live_settings() : dict
++ close() : void
+- __receive_loop() : void
+
+
+class AlignmentPattern
+static + PATTERNS : tuple = ("grid", "white", "gray")
++ __init__() : void
+static + draw(name : String, size : int[], overlap_start : int, overlap_end : int) : ndarray
+
+class SyncMessage
+static + DEFAULT_PORT : int = 50555
+static + APP : String = "pbl4g2"
+static + VERSION : int = 1
++ __init__() : void
+static + encode(fields : dict) : bytes
+static + decode(data : bytes) : dict
+
+class StitcherApp
+- args : Namespace = None
++ __init__() : void
++ run(argv : String[]) : int
++ run_image(pipeline : Pipeline, sides : Side[]) : int
++ run_video(pipeline : Pipeline, sides : Side[], start_epoch : float) : int
+static + build_parser() : ArgumentParser
+static + window_positions(settings : Settings, sides : Side[], screen_index : int) : dict
+
+# rel KIND FROM TO [role multiplicity]   comp = owns, assoc = keeps a reference, dep = uses, create = makes
+rel assoc Pipeline Settings settings 1
+rel comp Pipeline Geometry geometry 1
+rel comp Pipeline BlendMask masks 2
+rel comp Pipeline Keystone keystones 2
+rel create Pipeline ImageSource
+rel dep Pipeline AlignmentPattern
+rel dep Pipeline Side
+rel create Geometry Region
+rel dep Geometry Side
+rel dep BlendMask Side
+rel assoc Settings Side side 1
+rel assoc Controls Pipeline pipeline 1
+rel assoc Controls ProjectorWindow windows 0..*
+rel dep Controls AlignmentPattern
+rel assoc Output ProjectorWindow window 1
+rel assoc VideoPlayer VideoSource source 1
+rel assoc VideoPlayer Output outputs 1..*
+rel assoc VideoPlayer PlaybackClock clock 1
+rel assoc VideoPlayer Controls controls 0..1
+rel assoc VideoPlayer SyncLeader leader 0..1
+rel assoc VideoPlayer SyncFollower follower 0..1
+rel dep SyncLeader SyncMessage
+rel dep SyncFollower SyncMessage
+rel dep StitcherApp Screen
+rel create StitcherApp Settings
+rel create StitcherApp Pipeline
+rel create StitcherApp Controls
+rel create StitcherApp ProjectorWindow
+rel create StitcherApp ImageSource
+rel create StitcherApp VideoSource
+rel create StitcherApp Output
+rel create StitcherApp VideoPlayer
+rel create StitcherApp PlaybackClock
+rel create StitcherApp SyncLeader
+rel create StitcherApp SyncFollower
+rel dep VideoPlayer ProjectorWindow
