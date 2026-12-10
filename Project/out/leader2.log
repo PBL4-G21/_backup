@@ -1,0 +1,7 @@
+overlap 248 px, canvas (2312, 800), settings fingerprint 5f167b9d (must match on both Macs)
+video 1280x800, 30 fps, 300 frames (10.0 s), no sound
+sync: leader, sending to 127.0.0.1:50555
+keys: b blend  k keystone  g/h gamma -/+  c curve  t test pattern  f fullscreen  q/Esc quit
+starting in 0.4 s
+sync: follower connected, settings match
+stopped (time limit); shown 166 frames, skipped 0, sync corrections 0

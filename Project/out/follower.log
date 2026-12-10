@@ -1,0 +1,9 @@
+overlap 248 px, canvas (2312, 800)
+video 2560x800, 30 fps, 300 frames (10.0 s), no sound
+settings fingerprint 194096d5 (must match on both Macs)
+sync: follower, listening on UDP port 50555
+keys: b blend  k keystone  g/h gamma -/+  c curve  t test pattern  f fullscreen  q/Esc quit
+waiting for the leader Mac...
+sync: leader is playing, joining at 0.01 s
+sync: leader stopped
+stopped (leader stopped); shown 137 frames, skipped 0, sync corrections 0

@@ -1,0 +1,12 @@
+{
+  "projector_resolution": [1280, 800],
+  "image_width_cm": 134.0,
+  "projector_spacing_cm": 108.0,
+  "source_path": "assets/test_video.mp4",
+  "side": "left",
+  "projector_gamma": 2.2,
+  "blend_curve": "smoothstep",
+  "scale_mode": "cover",
+  "keystone": {"left": null, "right": null},
+  "window_positions": {"left": null, "right": null}
+}

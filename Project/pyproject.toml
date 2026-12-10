@@ -1,0 +1,13 @@
+[project]
+name = "pbl4-g2-projector"
+version = "0.1.0"
+description = "Two-projector image stitching and edge blending (PBL4 Group 2)"
+requires-python = ">=3.10"
+dependencies = ["numpy==2.5.5", "opencv-python==5.1.0.95"]
+
+[dependency-groups]
+dev = ["pytest==9.2.0"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

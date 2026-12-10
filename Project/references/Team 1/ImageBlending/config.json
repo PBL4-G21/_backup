@@ -1,0 +1,13 @@
+{
+    "p_width": 1280,
+    "p_height": 800,
+    "p_length": 300,
+    "p_distance": 100,
+    "p_overlap": 0,
+    "gamma": 1.0,
+    "alpha": 1.0,
+    "curve_shape": "linear",
+    "curve_strength": 2.0,
+    "image_name": "test_picture.jpg",
+    "side": "both"
+}

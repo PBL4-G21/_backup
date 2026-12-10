@@ -1,0 +1,9 @@
+
+{
+  "projectorResXY": [1920, 1080],
+  "imageWidthCm": 134.0,
+  "projectorSpacingCm": 108.0,
+  "blendCurveGamma": 1.0,
+  "sourcePath": "photos/dice.jpg",
+  "projectorSide": "LEFT"
+}
